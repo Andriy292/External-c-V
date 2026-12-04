@@ -1,0 +1,35 @@
+name: Build APK 2
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: microsoft
+          java-version: 17
+
+      - name: Install MAUI workload
+        run: dotnet workload install maui-android
+
+      - name: Unzip project
+        run: unzip -o .github/workflows/SkeletonControlAndroid.zip -d app
+
+      - name: Build APK
+        run: |
+          cd app
+          dotnet publish -c Release -p:AndroidPackageFormat=apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: app/**/*.apk
